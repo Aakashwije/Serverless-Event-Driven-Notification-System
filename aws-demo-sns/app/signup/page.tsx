@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CognitoUserAttribute } from "amazon-cognito-identity-js";
 import userPool from "../cognitoConfig";
+import countryList from "../countries.json";
 
 interface Country {
   name: string;
@@ -15,40 +16,12 @@ interface Country {
 export default function SignUpPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
-  const [countries, setCountries] = useState<Country[]>([]);
+  // Bundled list: the restcountries.com v3.1 API this used to fetch from has been shut down
+  const countries: Country[] = countryList;
   const [countryCode, setCountryCode] = useState("+1");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
-
-  useEffect(() => {
-    const fetchCountries = async () => {
-      try {
-        const res = await fetch("https://restcountries.com/v3.1/all?fields=name,flag,idd,cca2");
-        const data = await res.json();
-        
-        const formattedCountries = data
-          .map((country: any) => {
-            if (!country.idd || !country.idd.root) return null;
-            const root = country.idd.root;
-            const suffix = country.idd.suffixes?.length === 1 ? country.idd.suffixes[0] : "";
-            return {
-              name: country.name.common,
-              code: `${root}${suffix}`,
-              flag: country.flag,
-              cca2: country.cca2
-            };
-          })
-          .filter(Boolean)
-          .sort((a: Country, b: Country) => a.name.localeCompare(b.name));
-          
-        setCountries(formattedCountries);
-      } catch (error) {
-        console.error("Failed to fetch countries", error);
-      }
-    };
-    fetchCountries();
-  }, []);
 
   const handleSignUp = (e: React.FormEvent) => {
     e.preventDefault();
